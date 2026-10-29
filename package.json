@@ -1,0 +1,17 @@
+{
+  "name": "@regbase/chatgpt-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx build.ts",
+    "lint": "biome lint --error-on-warnings --max-diagnostics=200",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.2",
+    "jszip": "^3.10.1",
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3"
+  }
+}

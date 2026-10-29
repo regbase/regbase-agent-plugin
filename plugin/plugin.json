@@ -1,0 +1,39 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "regbase",
+  "version": "0.1.0",
+  "description": "Search and view legislation, regulations, litigation, and grants worldwide, from national governments down to states, counties, and cities.",
+  "author": {
+    "name": "Regbase",
+    "email": "founders@regbase.com",
+    "url": "https://regbase.com"
+  },
+  "homepage": "https://regbase.com",
+  "keywords": ["regulation", "legislation", "compliance", "policy", "research"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Regbase",
+        "shortDescription": "Track regulatory developments",
+        "longDescription": "Regbase covers legislation, regulations, litigation, and grants globally, from national and supranational bodies down to states, provinces, counties, and cities. Describe the regulatory information you need and Regbase searches across jurisdictions for it, then view the matching bills, rules, cases, and grants it found, including their status and sources. Regbase only accesses projects in the organization of your connected Regbase account.",
+        "developerName": "Regbase",
+        "category": "Productivity",
+        "capabilities": [
+          "Search regulatory information worldwide",
+          "Search state, county, and city rules",
+          "View legislation, regulations, and cases",
+          "View the status and sources of results"
+        ],
+        "websiteURL": "https://regbase.com",
+        "privacyPolicyURL": "https://regbase.com/privacy",
+        "defaultPrompt": [
+          "List my recent Regbase projects.",
+          "Show the results in my most recent Regbase project.",
+          "Start a Regbase search for state laws restricting PFAS in food packaging."
+        ],
+        "composerIcon": "./assets/logo.svg",
+        "logo": "./assets/logo.svg"
+      }
+    }
+  }
+}

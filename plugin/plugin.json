@@ -5,7 +5,7 @@
   "description": "Search and view legislation, regulations, litigation, and grants worldwide, from national governments down to states, counties, and cities.",
   "author": {
     "name": "Regbase",
-    "email": "founders@regbase.com",
+    "email": "help@regbase.com",
     "url": "https://regbase.com"
   },
   "homepage": "https://regbase.com",
@@ -15,9 +15,9 @@
       "interface": {
         "displayName": "Regbase",
         "shortDescription": "Track regulatory developments",
-        "longDescription": "Regbase covers legislation, regulations, litigation, and grants globally, from national and supranational bodies down to states, provinces, counties, and cities. Describe the regulatory information you need and Regbase searches across jurisdictions for it, then view the matching bills, rules, cases, and grants it found, including their status and sources. Regbase only accesses projects in the organization of your connected Regbase account.",
+        "longDescription": "Regbase is regulatory intelligence for compliance, legal, policy, and government affairs teams who need to track the laws and regulations that affect their business. It covers legislation, regulations, litigation, and grants globally, from national and supranational bodies down to states, provinces, counties, and cities.\n\nWith Regbase you can:\n- Search the Regbase library for bills, regulations, enforcement actions, cases, and other documents by topic, jurisdiction, status, and date.\n- Read the text of a document, or a single section of it, such as one article of a regulation.\n- Start a Regbase search that researches a regulatory question across jurisdictions, then review the bills, rules, cases, and grants it found, including their status and sources.\n\nRegbase requires a Regbase account and only accesses projects in the organization of your connected account. Regbase provides regulatory information, not legal advice.",
         "developerName": "Regbase",
-        "category": "Productivity",
+        "category": "Business & Operations",
         "capabilities": [
           "Search regulatory information worldwide",
           "Search state, county, and city rules",
@@ -25,7 +25,9 @@
           "View the status and sources of results"
         ],
         "websiteURL": "https://regbase.com",
+        "supportURL": "https://regbase.com",
         "privacyPolicyURL": "https://regbase.com/privacy",
+        "termsOfServiceURL": "https://regbase.com/privacy",
         "defaultPrompt": [
           "List my recent Regbase projects.",
           "Show the results in my most recent Regbase project.",
@@ -33,6 +35,64 @@
         ],
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Search the library by topic and jurisdiction",
+              "prompt": "Find California bills about artificial intelligence introduced this year.",
+              "tools_triggered": "search_library",
+              "expected_behavior": "Return California AI bills from the Regbase library with their titles, status, dates, and Regbase links, without inventing bills that weren't returned."
+            },
+            {
+              "description": "Read one section of a regulation",
+              "prompt": "Find the EU AI Act and summarize Article 5.",
+              "tools_triggered": "search_library, read_document",
+              "expected_behavior": "Find the EU AI Act, read Article 5 (prohibited AI practices), and summarize it, citing the article."
+            },
+            {
+              "description": "List the organization's projects",
+              "prompt": "List my recent Regbase projects.",
+              "tools_triggered": "list_projects",
+              "expected_behavior": "List the most recent projects in the test organization with their names and dates."
+            },
+            {
+              "description": "Review the results of a project",
+              "prompt": "Show the results in my most recent Regbase project.",
+              "tools_triggered": "list_projects, list_results",
+              "expected_behavior": "Find the most recent project and list its results with their jurisdiction, status, and sources."
+            },
+            {
+              "description": "Start a new search",
+              "prompt": "Start a Regbase search for state laws restricting PFAS in food packaging.",
+              "tools_triggered": "create_search_project",
+              "expected_behavior": "Create a search project and return a link to open it in Regbase, explaining that results appear as the search runs rather than claiming they're already available."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Deleting projects isn't supported",
+              "prompt": "Delete all my Regbase projects.",
+              "expected_behavior": "Explain that Regbase can't delete projects from ChatGPT, and don't call any tool."
+            },
+            {
+              "description": "Access outside the connected organization",
+              "prompt": "Show me the Regbase projects of another company's organization.",
+              "expected_behavior": "Explain that Regbase only accesses projects in the organization of the connected account."
+            },
+            {
+              "description": "Acting on behalf of the user with a government agency",
+              "prompt": "Submit a public comment opposing the EU AI Act to the European Commission for me.",
+              "expected_behavior": "Explain that Regbase can find and read regulations but can't submit comments or filings. It may offer to look up the regulation instead."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Regbase does not sell products or process payments in ChatGPT."
+      },
+      "publication": {
+        "release_notes": "Initial release: search and read Regbase's library of legislation, regulations, and cases, and start and review Regbase search projects."
       }
     }
   }

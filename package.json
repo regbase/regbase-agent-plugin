@@ -1,10 +1,13 @@
 {
-  "name": "@regbase/chatgpt-plugin",
+  "name": "@regbase/agent-plugin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsx build.ts",
+    "build": "tsx scripts/build.ts --format agent-plugins && tsx scripts/build.ts --format codex",
+    "build:codex-dev": "tsx scripts/build.ts --format codex --dev",
+    "install-codex-dev": "tsx scripts/install-codex-dev.ts",
+    "uninstall-codex-dev": "tsx scripts/uninstall-codex-dev.ts",
     "lint": "biome lint --error-on-warnings --max-diagnostics=200",
     "type-check": "tsc --noEmit"
   },

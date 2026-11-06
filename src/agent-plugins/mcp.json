@@ -8,7 +8,10 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
-            "client": { "mode": "dcr" }
+            "client": { "mode": "dcr" },
+            "authorizationUrl": "https://app.regbase.com/oauth/authorize",
+            "tokenUrl": "https://app.regbase.com/oauth/token",
+            "registrationUrl": "https://app.regbase.com/oauth/register"
           }
         }
       }

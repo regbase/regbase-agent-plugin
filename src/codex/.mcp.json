@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "regbase": {
+      "type": "http",
+      "url": "https://app.regbase.com/api/mcp",
+      "oauth_resource": "https://app.regbase.com/api/mcp"
+    }
+  }
+}

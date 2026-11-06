@@ -29,8 +29,8 @@
         "privacyPolicyURL": "https://regbase.com/privacy",
         "termsOfServiceURL": "https://regbase.com/privacy",
         "defaultPrompt": [
-          "List my recent Regbase projects.",
-          "Show the results in my most recent Regbase project.",
+          "Tell me what Regbase can do",
+          "What are the latest environmental regulations in my state?",
           "Start a Regbase search for state laws restricting PFAS in food packaging."
         ],
         "composerIcon": "./assets/logo.svg",

@@ -1,0 +1,20 @@
+{
+  "name": "regbase-dev",
+  "interface": {
+    "displayName": "Regbase Dev Marketplace (local)"
+  },
+  "plugins": [
+    {
+      "name": "regbase",
+      "source": {
+        "source": "local",
+        "path": "./marketplace-dev/plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Business & Operations"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "regbase-dev",
   "interface": {
-    "displayName": "Regbase Dev Marketplace (local)"
+    "displayName": "Regbase Dev Plugin Marketplace (local)"
   },
   "plugins": [
     {

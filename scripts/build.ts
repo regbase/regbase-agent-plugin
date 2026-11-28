@@ -10,9 +10,16 @@ const MANIFEST_PATHS = {
   codex: ".codex-plugin/plugin.json",
 };
 const SHARED_DIR = "assets";
+// Local Supabase sends OAuth consent to its site_url (supabase/config.toml), so the
+// MCP server has to be served from the same origin for sign-in to work.
+const LOCAL_ORIGIN = "http://localhost:3000";
 
 const { values } = parseArgs({
-  options: { format: { type: "string" }, dev: { type: "boolean" } },
+  options: {
+    format: { type: "string" },
+    dev: { type: "boolean" },
+    local: { type: "boolean" },
+  },
 });
 const manifestPath = Object.entries(MANIFEST_PATHS).find(
   ([format]) => format === values.format,
@@ -20,9 +27,15 @@ const manifestPath = Object.entries(MANIFEST_PATHS).find(
 if (!values.format || !manifestPath) {
   throw new Error(`--format must be one of: ${Object.keys(MANIFEST_PATHS).join(", ")}`);
 }
+if ((values.dev || values.local) && values.format !== "codex") {
+  throw new Error("--dev and --local only support --format codex");
+}
 
 const monorepoRoot = path.resolve("../..");
-const outDir = path.resolve("dist", values.format);
+const outDir = path.resolve(
+  "dist",
+  values.local ? `${values.format}-local` : values.format,
+);
 
 const files = new Map([
   ...readFiles(path.resolve("src", values.format), ""),
@@ -52,12 +65,30 @@ for (const ref of relativePaths(manifest)) {
   }
 }
 
-if (values.dev) {
+if (values.dev || values.local) {
   // Codex caches installs by version, so each dev build needs a distinct one. A
   // numeric pre-release identifier makes later builds sort after earlier ones.
   const buildStamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
   manifest.version = `${manifest.version}-dev.${buildStamp}`;
+  manifest.interface.displayName = values.local ? "Regbase Local" : "Regbase Dev Plugin";
+  manifest.description = values.local
+    ? "Development plugin, pointed at local Regbase"
+    : "Development plugin, pointed at production";
+  manifest.interface.shortDescription = manifest.description;
   files.set(manifestPath, Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
+}
+
+if (values.local) {
+  const mcpPath = path.posix.normalize(manifest.mcpServers);
+  const mcpConfig = JSON.parse(files.get(mcpPath)?.toString("utf8") ?? "{}");
+  const server = mcpConfig.mcpServers?.regbase;
+  if (!server) throw new Error(`${mcpPath} must declare a regbase MCP server`);
+  const url = `${LOCAL_ORIGIN}/api/mcp`;
+  // A distinct server name keeps it apart from a Regbase Dev Plugin install in the same Codex.
+  mcpConfig.mcpServers = {
+    "regbase-local": { ...server, url, oauth_resource: url },
+  };
+  files.set(mcpPath, Buffer.from(`${JSON.stringify(mcpConfig, null, 2)}\n`));
 }
 
 const zip = new JSZip();

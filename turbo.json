@@ -4,12 +4,24 @@
     "build:codex-dev": {
       "cache": false
     },
+    "build:codex-local": {
+      "cache": false
+    },
     "install-codex-dev": {
       "dependsOn": ["build:codex-dev"],
       "cache": false,
       "passThroughEnv": ["CODEX_HOME"]
     },
+    "install-codex-local": {
+      "dependsOn": ["build:codex-local"],
+      "cache": false,
+      "passThroughEnv": ["CODEX_HOME"]
+    },
     "uninstall-codex-dev": {
+      "cache": false,
+      "passThroughEnv": ["CODEX_HOME"]
+    },
+    "uninstall-codex-local": {
       "cache": false,
       "passThroughEnv": ["CODEX_HOME"]
     }

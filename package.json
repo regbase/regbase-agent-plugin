@@ -6,8 +6,11 @@
   "scripts": {
     "build": "tsx scripts/build.ts --format agent-plugins && tsx scripts/build.ts --format codex",
     "build:codex-dev": "tsx scripts/build.ts --format codex --dev",
+    "build:codex-local": "tsx scripts/build.ts --format codex --local",
     "install-codex-dev": "tsx scripts/install-codex-dev.ts",
+    "install-codex-local": "tsx scripts/install-codex-dev.ts --local",
     "uninstall-codex-dev": "tsx scripts/uninstall-codex-dev.ts",
+    "uninstall-codex-local": "tsx scripts/uninstall-codex-dev.ts --local",
     "lint": "biome lint --error-on-warnings --max-diagnostics=200",
     "type-check": "tsc --noEmit"
   },

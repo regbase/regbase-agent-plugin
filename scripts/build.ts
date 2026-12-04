@@ -5,11 +5,17 @@ import JSZip from "jszip";
 
 // Fixed entry timestamp so file dates don't vary between builds.
 const ZIP_DATE = new Date("1980-01-01T00:00:00Z");
-const MANIFEST_PATHS = {
-  "agent-plugins": "plugin.json",
-  codex: ".codex-plugin/plugin.json",
-};
-const SHARED_DIR = "assets";
+const SHARED_DIRS = ["assets"];
+const FORMATS = {
+  "agent-plugins": {
+    manifestPath: "plugin.json",
+    files: ["plugin.json", "mcp.json"],
+  },
+  codex: {
+    manifestPath: ".codex-plugin/plugin.json",
+    files: [".codex-plugin/plugin.json", ".mcp.json"],
+  },
+} as const;
 // Local Supabase sends OAuth consent to its site_url (supabase/config.toml), so the
 // MCP server has to be served from the same origin for sign-in to work.
 const LOCAL_ORIGIN = "http://localhost:3000";
@@ -21,12 +27,13 @@ const { values } = parseArgs({
     local: { type: "boolean" },
   },
 });
-const manifestPath = Object.entries(MANIFEST_PATHS).find(
+const formatConfig = Object.entries(FORMATS).find(
   ([format]) => format === values.format,
 )?.[1];
-if (!values.format || !manifestPath) {
-  throw new Error(`--format must be one of: ${Object.keys(MANIFEST_PATHS).join(", ")}`);
+if (!values.format || !formatConfig) {
+  throw new Error(`--format must be one of: ${Object.keys(FORMATS).join(", ")}`);
 }
+const { manifestPath } = formatConfig;
 if ((values.dev || values.local) && values.format !== "codex") {
   throw new Error("--dev and --local only support --format codex");
 }
@@ -37,9 +44,12 @@ const outDir = path.resolve(
   values.local ? `${values.format}-local` : values.format,
 );
 
-const files = new Map([
-  ...readFiles(path.resolve("src", values.format), ""),
-  ...readFiles(path.resolve("src", SHARED_DIR), SHARED_DIR),
+const files = new Map<string, Buffer>([
+  ...formatConfig.files.map((file): [string, Buffer] => [
+    file,
+    readFileSync(path.resolve(file)),
+  ]),
+  ...SHARED_DIRS.flatMap((dir) => readFiles(path.resolve(dir), dir)),
 ]);
 for (const [file, contents] of files) {
   if (!file.endsWith(".json")) continue;
@@ -78,16 +88,22 @@ if (values.dev || values.local) {
   files.set(manifestPath, Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
 }
 
-if (values.local) {
+if (values.format === "codex") {
   const mcpPath = path.posix.normalize(manifest.mcpServers);
   const mcpConfig = JSON.parse(files.get(mcpPath)?.toString("utf8") ?? "{}");
   const server = mcpConfig.mcpServers?.regbase;
   if (!server) throw new Error(`${mcpPath} must declare a regbase MCP server`);
-  const url = `${LOCAL_ORIGIN}/api/mcp`;
-  // A distinct server name keeps it apart from a Regbase Dev Plugin install in the same Codex.
-  mcpConfig.mcpServers = {
-    "regbase-local": { ...server, url, oauth_resource: url },
-  };
+  if (values.local) {
+    const url = `${LOCAL_ORIGIN}/api/mcp`;
+    // A distinct server name keeps it apart from a Regbase Dev Plugin install in the same Codex.
+    mcpConfig.mcpServers = {
+      "regbase-local": { ...server, url, oauth_resource: url },
+    };
+  } else {
+    mcpConfig.mcpServers = {
+      regbase: { ...server, oauth_resource: server.url },
+    };
+  }
   files.set(mcpPath, Buffer.from(`${JSON.stringify(mcpConfig, null, 2)}\n`));
 }
 

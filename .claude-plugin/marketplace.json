@@ -1,0 +1,16 @@
+{
+  "name": "regbase",
+  "description": "Official Regbase plugins for regulatory intelligence and legislative research.",
+  "owner": {
+    "name": "Regbase",
+    "email": "help@regbase.com",
+    "url": "https://regbase.com"
+  },
+  "plugins": [
+    {
+      "name": "regbase",
+      "source": "./",
+      "description": "Search and view legislation, regulations, litigation, and grants worldwide, from national governments down to states, counties, and cities."
+    }
+  ]
+}

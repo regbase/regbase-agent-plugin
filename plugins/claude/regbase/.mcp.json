@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "regbase": {
+      "type": "http",
+      "url": "https://app.regbase.com/api/mcp"
+    }
+  }
+}

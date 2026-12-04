@@ -10,12 +10,12 @@ const FORMATS = {
     manifestPath: "plugin.json",
     sources: [
       { dir: "src/agent-plugins", zipDir: "" },
-      { dir: "plugins/regbase/assets", zipDir: "assets" },
+      { dir: "plugins/codex/regbase/assets", zipDir: "assets" },
     ],
   },
   codex: {
     manifestPath: ".codex-plugin/plugin.json",
-    sources: [{ dir: "plugins/regbase", zipDir: "" }],
+    sources: [{ dir: "plugins/codex/regbase", zipDir: "" }],
   },
 } as const;
 // Local Supabase sends OAuth consent to its site_url (supabase/config.toml), so the

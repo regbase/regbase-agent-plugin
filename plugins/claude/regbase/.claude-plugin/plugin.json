@@ -1,0 +1,18 @@
+{
+  "name": "regbase",
+  "displayName": "Regbase",
+  "version": "0.1.0",
+  "description": "Search and view legislation, regulations, litigation, and grants worldwide, from national governments down to states, counties, and cities.",
+  "author": {
+    "name": "Regbase",
+    "email": "help@regbase.com",
+    "url": "https://regbase.com"
+  },
+  "homepage": "https://regbase.com",
+  "repository": "https://github.com/regbase/regbase-agent-plugin",
+  "keywords": ["regulation", "legislation", "compliance", "policy", "research"],
+  "icon": "./assets/logo.svg",
+  "supportUrl": "https://regbase.com",
+  "privacyPolicyUrl": "https://regbase.com/privacy",
+  "termsOfServiceUrl": "https://regbase.com/privacy"
+}

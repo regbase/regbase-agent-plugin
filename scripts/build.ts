@@ -5,17 +5,15 @@ import JSZip from "jszip";
 
 // Fixed entry timestamp so file dates don't vary between builds.
 const ZIP_DATE = new Date("1980-01-01T00:00:00Z");
+const SHARED_DIRS = ["assets"];
 const FORMATS = {
   "agent-plugins": {
     manifestPath: "plugin.json",
-    sources: [
-      { dir: "src/agent-plugins", zipDir: "" },
-      { dir: "plugins/codex/regbase/assets", zipDir: "assets" },
-    ],
+    files: ["plugin.json", "mcp.json"],
   },
   codex: {
     manifestPath: ".codex-plugin/plugin.json",
-    sources: [{ dir: "plugins/codex/regbase", zipDir: "" }],
+    files: [".codex-plugin/plugin.json", ".mcp.json"],
   },
 } as const;
 // Local Supabase sends OAuth consent to its site_url (supabase/config.toml), so the
@@ -46,9 +44,13 @@ const outDir = path.resolve(
   values.local ? `${values.format}-local` : values.format,
 );
 
-const files = new Map(
-  formatConfig.sources.flatMap(({ dir, zipDir }) => readFiles(path.resolve(dir), zipDir)),
-);
+const files = new Map<string, Buffer>([
+  ...formatConfig.files.map((file): [string, Buffer] => [
+    file,
+    readFileSync(path.resolve(file)),
+  ]),
+  ...SHARED_DIRS.flatMap((dir) => readFiles(path.resolve(dir), dir)),
+]);
 for (const [file, contents] of files) {
   if (!file.endsWith(".json")) continue;
   try {
@@ -86,16 +88,22 @@ if (values.dev || values.local) {
   files.set(manifestPath, Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
 }
 
-if (values.local) {
+if (values.format === "codex") {
   const mcpPath = path.posix.normalize(manifest.mcpServers);
   const mcpConfig = JSON.parse(files.get(mcpPath)?.toString("utf8") ?? "{}");
   const server = mcpConfig.mcpServers?.regbase;
   if (!server) throw new Error(`${mcpPath} must declare a regbase MCP server`);
-  const url = `${LOCAL_ORIGIN}/api/mcp`;
-  // A distinct server name keeps it apart from a Regbase Dev Plugin install in the same Codex.
-  mcpConfig.mcpServers = {
-    "regbase-local": { ...server, url, oauth_resource: url },
-  };
+  if (values.local) {
+    const url = `${LOCAL_ORIGIN}/api/mcp`;
+    // A distinct server name keeps it apart from a Regbase Dev Plugin install in the same Codex.
+    mcpConfig.mcpServers = {
+      "regbase-local": { ...server, url, oauth_resource: url },
+    };
+  } else {
+    mcpConfig.mcpServers = {
+      regbase: { ...server, oauth_resource: server.url },
+    };
+  }
   files.set(mcpPath, Buffer.from(`${JSON.stringify(mcpConfig, null, 2)}\n`));
 }
 

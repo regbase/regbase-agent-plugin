@@ -8,7 +8,7 @@
       "name": "regbase",
       "source": {
         "source": "local",
-        "path": "./plugins/codex/regbase"
+        "path": "./"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "regbase",
-      "source": "./plugins/claude/regbase",
+      "source": "./",
       "description": "Search and view legislation, regulations, litigation, and grants worldwide, from national governments down to states, counties, and cities."
     }
   ]

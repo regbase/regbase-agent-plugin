@@ -31,7 +31,7 @@ if ((values.dev || values.local) && values.format !== "codex") {
   throw new Error("--dev and --local only support --format codex");
 }
 
-const monorepoRoot = path.resolve("../..");
+const repoRoot = path.resolve(".");
 const outDir = path.resolve(
   "dist",
   values.local ? `${values.format}-local` : values.format,
@@ -103,7 +103,7 @@ writeFileSync(
   outPath,
   await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }),
 );
-console.log(`Wrote ${path.relative(monorepoRoot, outPath)} (${files.size} files)`);
+console.log(`Wrote ${path.relative(repoRoot, outPath)} (${files.size} files)`);
 
 type JsonValue =
   | string

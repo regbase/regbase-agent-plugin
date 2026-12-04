@@ -5,11 +5,19 @@ import JSZip from "jszip";
 
 // Fixed entry timestamp so file dates don't vary between builds.
 const ZIP_DATE = new Date("1980-01-01T00:00:00Z");
-const MANIFEST_PATHS = {
-  "agent-plugins": "plugin.json",
-  codex: ".codex-plugin/plugin.json",
-};
-const SHARED_DIR = "assets";
+const FORMATS = {
+  "agent-plugins": {
+    manifestPath: "plugin.json",
+    sources: [
+      { dir: "src/agent-plugins", zipDir: "" },
+      { dir: "plugins/regbase/assets", zipDir: "assets" },
+    ],
+  },
+  codex: {
+    manifestPath: ".codex-plugin/plugin.json",
+    sources: [{ dir: "plugins/regbase", zipDir: "" }],
+  },
+} as const;
 // Local Supabase sends OAuth consent to its site_url (supabase/config.toml), so the
 // MCP server has to be served from the same origin for sign-in to work.
 const LOCAL_ORIGIN = "http://localhost:3000";
@@ -21,12 +29,13 @@ const { values } = parseArgs({
     local: { type: "boolean" },
   },
 });
-const manifestPath = Object.entries(MANIFEST_PATHS).find(
+const formatConfig = Object.entries(FORMATS).find(
   ([format]) => format === values.format,
 )?.[1];
-if (!values.format || !manifestPath) {
-  throw new Error(`--format must be one of: ${Object.keys(MANIFEST_PATHS).join(", ")}`);
+if (!values.format || !formatConfig) {
+  throw new Error(`--format must be one of: ${Object.keys(FORMATS).join(", ")}`);
 }
+const { manifestPath } = formatConfig;
 if ((values.dev || values.local) && values.format !== "codex") {
   throw new Error("--dev and --local only support --format codex");
 }
@@ -37,10 +46,9 @@ const outDir = path.resolve(
   values.local ? `${values.format}-local` : values.format,
 );
 
-const files = new Map([
-  ...readFiles(path.resolve("src", values.format), ""),
-  ...readFiles(path.resolve("src", SHARED_DIR), SHARED_DIR),
-]);
+const files = new Map(
+  formatConfig.sources.flatMap(({ dir, zipDir }) => readFiles(path.resolve(dir), zipDir)),
+);
 for (const [file, contents] of files) {
   if (!file.endsWith(".json")) continue;
   try {

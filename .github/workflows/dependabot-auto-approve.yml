@@ -1,4 +1,4 @@
-name: Dependabot auto-merge
+name: Dependabot auto-approve
 
 on:
   pull_request_target:
@@ -9,11 +9,10 @@ on:
       - ready_for_review
 
 permissions:
-  contents: write
   pull-requests: write
 
 jobs:
-  auto-merge:
+  auto-approve:
     if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
@@ -22,9 +21,3 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr review --approve "$PR_URL"
-
-      - name: Enable squash auto-merge
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "$PR_URL"
